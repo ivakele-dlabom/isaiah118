@@ -1,5 +1,7 @@
 # Docker Compose settings and secrets (copy .env.example to .env). Never commit.
 .env
+aws_keys/
+
 
 # JVM crash dumps (these end up in the folder where Java was started)
 hs_err_pid*.log

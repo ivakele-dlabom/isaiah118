@@ -1,6 +1,6 @@
 import CrossReferences from "../references/CrossReferences";
 import {useState} from "react";
-import Comments from "@/components/main/comments/Comments.tsx";
+import CommentsPanel from "@/components/main/comments/CommentsPanel.tsx";
 
 interface Props {
 }
@@ -14,7 +14,7 @@ export const VerseFeed = ({}: Props) => {
                 <button onClick={() => setSelectedFeed("cross-references")} className={`hover:cursor-pointer  p-2 font-geist-mono font-bold ${selectedFeed !== "cross-references"? "text-gray-500" : ""}`}>Cross references</button>
             </div>
             <div className="w-full h-px bg-gray-300 my-4"></div>
-            { selectedFeed === "cross-references" ? <CrossReferences /> : <Comments/> }
+            { selectedFeed === "cross-references" ? <CrossReferences /> : <CommentsPanel/> }
 
 
         </section>

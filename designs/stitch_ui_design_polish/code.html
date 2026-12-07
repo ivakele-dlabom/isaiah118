@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-stone-50" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Veritas | Scripture Study &amp; Cross-Reference Suite</title>
+<!-- Google Fonts: Inter & Lora -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with Forms and Container Queries Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Newsreader', 'Lora', 'Georgia', 'serif'],
+          },
+          colors: {
+            amber: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            },
+            crimson: {
+              DEFAULT: '#b91c1c',
+              light: '#ef4444',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="typography">
+    .scripture-text {
+      font-feature-settings: "kern", "liga", "calt", "onum";
+      text-rendering: optimizeLegibility;
+      letter-spacing: -0.011em;
+    }
+    .verse-num {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style data-purpose="layout-and-scrollbars">
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #cbd5e1;
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col font-sans text-stone-800 antialiased selection:bg-amber-100 selection:text-amber-900 overflow-hidden">
+<!-- BEGIN: MainHeader -->
+<header class="h-16 flex-none bg-white/95 backdrop-blur-md border-b border-stone-200/80 px-4 lg:px-6 z-30 flex items-center justify-between" data-purpose="primary-navigation-bar">
+<!-- Left Section: Brand & Translation Selector -->
+<div class="flex items-center gap-3 lg:gap-5">
+<div class="flex items-center gap-2">
+<span class="w-8 h-8 rounded-lg bg-stone-900 text-stone-100 font-serif font-bold flex items-center justify-center text-lg shadow-sm">V</span>
+<span class="font-serif font-bold text-lg tracking-tight hidden sm:inline text-stone-900">Veritas<span class="text-amber-600 font-sans text-xs ml-1 font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200">Study</span></span>
+</div>
+<div class="h-5 w-px bg-stone-200"></div>
+<!-- Translation Dropdown -->
+<div class="relative group" data-purpose="translation-dropdown">
+<button aria-haspopup="true" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold bg-stone-100 hover:bg-stone-200/80 text-stone-700 rounded-lg border border-stone-200/80 transition-colors shadow-2xs" type="button">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span>KJV</span>
+<span class="text-stone-400 text-[10px]">King James</span>
+<svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-stone-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+<!-- Center Section: Book & Chapter Navigator -->
+<nav aria-label="Scripture Navigation" class="flex items-center" data-purpose="scripture-stepper-and-selector">
+<div class="inline-flex items-center bg-stone-100/90 p-1 rounded-xl border border-stone-200/80 shadow-inner">
+<!-- Previous Chapter Button -->
+<button aria-label="Previous Chapter" class="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-white transition-all shadow-none hover:shadow-xs disabled:opacity-40" disabled="" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+</button>
+<!-- Book Selector Button -->
+<button class="flex items-center gap-1.5 px-3 py-1 text-sm font-semibold text-stone-900 hover:bg-white rounded-lg transition-all shadow-none hover:shadow-xs group" type="button">
+<span class="tracking-tight text-base font-serif font-bold">Genesis</span>
+<svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-stone-700 transition-colors" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</button>
+<span class="text-stone-300 font-light select-none">/</span>
+<!-- Chapter Selector Button -->
+<button class="flex items-center gap-1.5 px-3 py-1 text-sm font-semibold text-stone-900 hover:bg-white rounded-lg transition-all shadow-none hover:shadow-xs group" type="button">
+<span class="text-stone-500 text-xs font-medium">Chapter</span>
+<span class="font-bold text-base font-serif">1</span>
+<svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-stone-700 transition-colors" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</button>
+<!-- Next Chapter Button -->
+<button aria-label="Next Chapter" class="p-1.5 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-white transition-all shadow-none hover:shadow-xs" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+</button>
+</div>
+</nav>
+<!-- Right Section: Tools, Search, & User Profile -->
+<div class="flex items-center gap-2 lg:gap-3">
+<!-- Quick Search Bar -->
+<div class="relative hidden md:block w-48 lg:w-60">
+<div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
+<svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<input class="w-full pl-8 pr-8 py-1.5 text-xs bg-stone-100 hover:bg-stone-100/80 focus:bg-white border-transparent focus:border-stone-300 rounded-lg text-stone-800 placeholder-stone-400 transition-colors focus:ring-2 focus:ring-amber-500/20" placeholder="Search scripture..." type="search"/>
+<kbd class="absolute right-2 top-1.5 hidden lg:inline-flex items-center px-1.5 font-mono text-[10px] text-stone-400 bg-white rounded border border-stone-200">⌘K</kbd>
+</div>
+<!-- Display Options Toggle -->
+<button class="p-2 text-stone-600 hover:text-stone-900 hover:bg-stone-100 rounded-lg transition-colors" title="Reading Appearance" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 6h16M4 12h16m-7 6h7" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+<!-- Split Layout Preset / Toggle -->
+<button class="p-2 text-stone-600 hover:text-stone-900 hover:bg-stone-100 rounded-lg transition-colors" title="Toggle Layout Panes" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+<div class="h-4 w-px bg-stone-200 mx-0.5"></div>
+<!-- User Profile Avatar -->
+<button aria-label="User Account" class="relative group focus:outline-none focus:ring-2 focus:ring-amber-500/50 rounded-full" type="button">
+<div class="w-8 h-8 rounded-full bg-stone-900 text-stone-100 flex items-center justify-center font-semibold text-xs tracking-wide shadow-sm hover:ring-2 hover:ring-stone-400 transition-all">
+          U
+        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
+</button>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: MainContentWorkspace -->
+<main class="flex-1 flex overflow-hidden bg-stone-100/70" data-purpose="workspace-split-pane">
+<!-- LEFT PANE: Scripture Reader -->
+<section aria-label="Scripture Text" class="flex-1 h-full overflow-y-auto bg-stone-50 relative flex justify-center py-8 px-4 sm:px-8 lg:px-12" data-purpose="scripture-reader-pane">
+<div class="w-full max-w-2xl mx-auto flex flex-col">
+<!-- Chapter Header Banner -->
+<div class="text-center pb-8 border-b border-stone-200/60 mb-8" data-purpose="reader-chapter-title">
+<p class="text-xs uppercase tracking-widest font-semibold text-amber-700/90 mb-1">The First Book of Moses, Called</p>
+<h1 class="font-serif text-3xl sm:text-4xl font-bold text-stone-950 tracking-tight">Genesis 1</h1>
+<p class="text-xs text-stone-400 mt-2 font-mono">The Creation of the World</p>
+</div>
+<!-- Scripture Passage Container -->
+<article class="space-y-4 leading-relaxed font-serif text-stone-800 text-lg sm:text-[1.32rem] scripture-text" data-purpose="verses-list">
+<!-- Verse 1: Active with Highlight and Indicator -->
+<div class="relative group rounded-xl p-3.5 -mx-3.5 bg-amber-50/70 border border-amber-200/80 shadow-xs transition-all cursor-pointer ring-1 ring-amber-400/30" data-purpose="active-verse-container" id="genesis-1-1" tabindex="0">
+<!-- Left active indicator line -->
+<div class="absolute left-0 top-3 bottom-3 w-1 bg-amber-500 rounded-r"></div>
+<p class="pl-2">
+<sup class="verse-num text-xs font-bold font-sans text-amber-700 select-none mr-1.5 align-baseline">1</sup>
+<span class="font-medium text-stone-950">In the beginning God created the heaven and the earth.</span>
+</p>
+<!-- Floating Quick Actions Bar for Verse 1 -->
+<div class="mt-2.5 pt-2 border-t border-amber-200/50 flex items-center justify-between pl-2 text-xs font-sans">
+<span class="inline-flex items-center gap-1.5 text-amber-800 font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                68 Cross References Active
+              </span>
+<div class="flex items-center gap-2 text-stone-500">
+<button class="hover:text-stone-900 px-2 py-0.5 rounded hover:bg-amber-100/80 transition-colors" type="button">Bookmark</button>
+<button class="hover:text-stone-900 px-2 py-0.5 rounded hover:bg-amber-100/80 transition-colors" type="button">Copy</button>
+<button class="hover:text-stone-900 px-2 py-0.5 rounded hover:bg-amber-100/80 transition-colors" type="button">Compare</button>
+</div>
+</div>
+</div>
+<!-- Verse 2 -->
+<div class="relative group rounded-xl p-3.5 -mx-3.5 hover:bg-white hover:shadow-xs transition-all cursor-pointer border border-transparent hover:border-stone-200" id="genesis-1-2" tabindex="0">
+<p>
+<sup class="verse-num text-xs font-bold font-sans text-rose-600/90 select-none mr-1.5 align-baseline">2</sup>
+              And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters.
+            </p>
+<!-- Hover actions -->
+<div class="opacity-0 group-hover:opacity-100 transition-opacity absolute right-3 top-3 flex items-center gap-1 bg-white/95 px-2 py-1 rounded-md border border-stone-200 shadow-xs text-xs font-sans text-stone-500">
+<button class="hover:text-stone-900" title="Cross References" type="button">Refs (42)</button>
+<span class="text-stone-300">|</span>
+<button class="hover:text-stone-900" title="Add Note" type="button">Note</button>
+</div>
+</div>
+<!-- Verse 3 -->
+<div class="relative group rounded-xl p-3.5 -mx-3.5 hover:bg-white hover:shadow-xs transition-all cursor-pointer border border-transparent hover:border-stone-200" id="genesis-1-3" tabindex="0">
+<p>
+<sup class="verse-num text-xs font-bold font-sans text-rose-600/90 select-none mr-1.5 align-baseline">3</sup>
+              And God said, Let there be light: and there was light.
+            </p>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity absolute right-3 top-3 flex items-center gap-1 bg-white/95 px-2 py-1 rounded-md border border-stone-200 shadow-xs text-xs font-sans text-stone-500">
+<button class="hover:text-stone-900" type="button">Refs (19)</button>
+<span class="text-stone-300">|</span>
+<button class="hover:text-stone-900" type="button">Note</button>
+</div>
+</div>
+<!-- Verse 4 -->
+<div class="relative group rounded-xl p-3.5 -mx-3.5 hover:bg-white hover:shadow-xs transition-all cursor-pointer border border-transparent hover:border-stone-200" id="genesis-1-4" tabindex="0">
+<p>
+<sup class="verse-num text-xs font-bold font-sans text-rose-600/90 select-none mr-1.5 align-baseline">4</sup>
+              And God saw the light, that <span class="italic text-stone-700">it was</span> good: and God divided the light from the darkness.
+            </p>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity absolute right-3 top-3 flex items-center gap-1 bg-white/95 px-2 py-1 rounded-md border border-stone-200 shadow-xs text-xs font-sans text-stone-500">
+<button class="hover:text-stone-900" type="button">Refs (14)</button>
+<span class="text-stone-300">|</span>
+<button class="hover:text-stone-900" type="button">Note</button>
+</div>
+</div>
+<!-- Verse 5 -->
+<div class="relative group rounded-xl p-3.5 -mx-3.5 hover:bg-white hover:shadow-xs transition-all cursor-pointer border border-transparent hover:border-stone-200" id="genesis-1-5" tabindex="0">
+<p>
+<sup class="verse-num text-xs font-bold font-sans text-rose-600/90 select-none mr-1.5 align-baseline">5</sup>
+              And God called the light Day, and the darkness he called Night. And the evening and the morning were the first day.
+            </p>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity absolute right-3 top-3 flex items-center gap-1 bg-white/95 px-2 py-1 rounded-md border border-stone-200 shadow-xs text-xs font-sans text-stone-500">
+<button class="hover:text-stone-900" type="button">Refs (12)</button>
+<span class="text-stone-300">|</span>
+<button class="hover:text-stone-900" type="button">Note</button>
+</div>
+</div>
+</article>
+<!-- Chapter Footer Navigation Link -->
+<div class="mt-12 pt-6 border-t border-stone-200 flex items-center justify-between text-xs text-stone-500">
+<span>Previous: Introduction</span>
+<button class="inline-flex items-center gap-1.5 text-stone-900 font-semibold hover:text-amber-700 transition-colors" type="button">
+            Next: Chapter 2
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+</section>
+<!-- RIGHT PANE: Study Sidebar & Cross References -->
+<aside aria-label="Study &amp; Cross References Sidebar" class="w-[450px] lg:w-[490px] xl:w-[540px] flex-none h-full bg-white border-l border-stone-200 flex flex-col shadow-lg z-10" data-purpose="study-sidebar">
+<!-- Tabs Navigation -->
+<nav aria-label="Study Sidebar Tabs" class="flex-none border-b border-stone-200 px-4 bg-stone-50/70">
+<div class="flex space-x-6"><button class="border-b-2 border-transparent py-3.5 px-1 text-xs font-medium text-stone-500 hover:text-stone-800 hover:border-stone-300 transition-colors flex items-center gap-2" type="button"><span>Cross references</span><span class="bg-stone-100 text-stone-500 text-[11px] font-semibold px-2 py-0.5 rounded-full">68</span></button><button class="border-b-2 border-stone-900 py-3.5 px-1 text-xs font-semibold text-stone-900 flex items-center gap-1.5" type="button"><span>Comments</span><span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-full">14</span></button><button class="border-b-2 border-transparent py-3.5 px-1 text-xs font-medium text-stone-500 hover:text-stone-800 hover:border-stone-300 transition-colors" type="button">Study Notes</button><button class="border-b-2 border-transparent py-3.5 px-1 text-xs font-medium text-stone-500 hover:text-stone-800 hover:border-stone-300 transition-colors" type="button">Lexicon</button></div>
+</nav>
+<!-- Sidebar Subheader: Reference Context & Controls -->
+<div class="p-4 border-b border-stone-200/80 bg-stone-50/40 space-y-3.5 flex-none" data-purpose="sidebar-header-controls"><div class="flex items-center justify-between"><div><div class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shadow-2xs"></span><h2 class="text-xs font-bold uppercase tracking-wider text-stone-900">Genesis 1:1 Comments</h2></div><p class="text-xs text-stone-500 mt-0.5">14 scholarly &amp; community discussions</p></div><button class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white rounded-lg transition-colors shadow-xs" type="button"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span>Add Comment</span></button></div><div class="flex items-center gap-2"><div class="relative flex-1"><div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none"><svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div><input class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-stone-200 rounded-lg text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500" placeholder="Search comments..." type="text"/></div><div class="relative"><button class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white text-stone-700 rounded-lg border border-stone-200 hover:bg-stone-50 transition-colors" type="button"><span>Sort: Top</span><svg class="w-3 h-3 text-stone-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button></div></div></div>
+<!-- Scrollable Cross Reference Cards List -->
+<div class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-stone-50/50" data-purpose="cross-reference-cards-stream"><div class="bg-white rounded-xl border border-stone-200/90 shadow-2xs p-3.5 space-y-2.5"><textarea class="w-full text-xs bg-stone-50/70 border border-stone-200 rounded-lg p-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-amber-500 focus:border-amber-500 resize-none" placeholder="Share a theological insight, textual note, or question on Genesis 1:1..." rows="2"></textarea><div class="flex justify-end"><button class="px-3 py-1.5 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white rounded-lg transition-colors shadow-xs" type="button">Post Comment</button></div></div><div class="bg-white rounded-xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 transition-all p-4 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="font-semibold text-xs text-stone-900">Dr. Elena Vance</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/80 font-medium">Hebrew Scholar</span><span class="text-[11px] text-stone-400">2h ago</span></div></div><p class="text-[13.5px] leading-relaxed text-stone-800">The verb <span class="italic">bārāʾ</span> (בָּרָא) is used exclusively in the Qal stem with God as its subject throughout the Hebrew Bible—emphasizing <span class="italic">creatio ex nihilo</span> rather than reshaping pre-existing matter.</p><div class="pt-2 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500"><div class="flex items-center gap-3"><div class="inline-flex items-center bg-stone-50 border border-stone-200 rounded-lg overflow-hidden shadow-2xs"><button aria-label="Upvote" class="px-2 py-1 text-stone-400 hover:text-stone-700 hover:bg-stone-200/80 transition-colors" type="button"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></button><span class="text-xs font-semibold text-stone-700 px-1 font-mono">42</span><button aria-label="Downvote" class="px-2 py-1 text-stone-400 hover:text-stone-700 hover:bg-stone-200/80 transition-colors" type="button"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></button></div><button class="hover:text-stone-900 font-medium transition-colors" type="button">Reply</button></div><button class="text-stone-600 hover:text-stone-900 font-medium transition-colors" type="button">1 reply</button></div><div class="mt-3 pl-3.5 border-l-2 border-stone-200 space-y-2.5"><div class="flex items-center gap-2"><span class="font-semibold text-xs text-stone-900">David Kim</span><span class="text-[11px] text-stone-400">1h ago</span></div><p class="text-[13px] leading-relaxed text-stone-700">Great point. This also contrasts sharply with Ancient Near Eastern cosmogonies like the <span class="italic">Enuma Elish</span>.</p><div class="flex items-center gap-3 text-xs text-stone-500"><div class="inline-flex items-center bg-stone-50 border border-stone-200 rounded-lg overflow-hidden shadow-2xs"><button aria-label="Upvote" class="px-2 py-1 text-stone-400 hover:text-stone-700 hover:bg-stone-200/80 transition-colors" type="button"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></button><span class="text-xs font-medium text-stone-600 px-1 font-mono">12</span><button aria-label="Downvote" class="px-2 py-1 text-stone-400 hover:text-stone-700 hover:bg-stone-200/80 transition-colors" type="button"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></button></div><button class="hover:text-stone-900 font-medium transition-colors" type="button">Reply</button></div></div></div><div class="bg-white rounded-xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 transition-all p-4 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="font-semibold text-xs text-stone-900">Marcus Thorne</span><span class="text-[11px] text-stone-400">5h ago</span></div></div><p class="text-[13.5px] leading-relaxed text-stone-800">Notice how John 1:1 intentionally mirrors the opening <span class="italic">Bə-rēʾšît</span> ('In the beginning') to frame the incarnation as a new creation.</p><div class="pt-2 border-t border-stone-100 flex items-center gap-3 text-xs text-stone-500"><div class="inline-flex items-center bg-stone-50 border border-stone-200 rounded-lg overflow-hidden shadow-2xs"><button aria-label="Upvote" class="px-2 py-1 text-stone-400 hover:text-stone-700 hover:bg-stone-200/80 transition-colors" type="button"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></button><span class="text-xs font-semibold text-stone-700 px-1 font-mono">28</span><button aria-label="Downvote" class="px-2 py-1 text-stone-400 hover:text-stone-700 hover:bg-stone-200/80 transition-colors" type="button"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></button></div><button class="hover:text-stone-900 font-medium transition-colors" type="button">Reply</button></div></div><div class="bg-white rounded-xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 transition-all p-4 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="font-semibold text-xs text-stone-900">Sarah Jenkins</span><span class="text-[11px] text-stone-400">1d ago</span></div></div><p class="text-[13.5px] leading-relaxed text-stone-800">Why does the KJV render <span class="italic">haššāmayim</span> as singular 'heaven' here, whereas modern translations often use plural 'heavens'?</p><div class="pt-2 border-t border-stone-100 flex items-center gap-3 text-xs text-stone-500"><div class="inline-flex items-center bg-stone-50 border border-stone-200 rounded-lg overflow-hidden shadow-2xs"><button aria-label="Upvote" class="px-2 py-1 text-stone-400 hover:text-stone-700 hover:bg-stone-200/80 transition-colors" type="button"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></button><span class="text-xs font-semibold text-stone-700 px-1 font-mono">15</span><button aria-label="Downvote" class="px-2 py-1 text-stone-400 hover:text-stone-700 hover:bg-stone-200/80 transition-colors" type="button"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></button></div><button class="hover:text-stone-900 font-medium transition-colors" type="button">Reply</button></div></div></div>
+<!-- Quick Action Reference Footer -->
+<footer class="h-12 border-t border-stone-200 px-4 bg-stone-50/90 flex items-center justify-between text-xs text-stone-500 flex-none" data-purpose="sidebar-status-footer">
+<span class="inline-flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Connected to Open Scriptures Graph
+        </span>
+<button class="text-stone-700 hover:text-stone-950 font-medium underline-offset-2 hover:underline" type="button">
+          Export Citations (BibTeX)
+        </button>
+</footer>
+</aside>
+<!-- END: MainContentWorkspace -->
+</main>
+<script data-purpose="interactive-verse-selection">
+    // Micro-interaction for clicking on scripture verses to highlight and activate context
+    document.addEventListener('DOMContentLoaded', () => {
+      const verses = document.querySelectorAll('[data-purpose="verses-list"] > div');
+      
+      verses.forEach(verse => {
+        verse.addEventListener('click', () => {
+          verses.forEach(v => {
+            v.classList.remove('bg-amber-50/70', 'border-amber-200/80', 'ring-1', 'ring-amber-400/30');
+            v.classList.add('border-transparent');
+          });
+          verse.classList.remove('border-transparent');
+          verse.classList.add('bg-amber-50/70', 'border-amber-200/80', 'ring-1', 'ring-amber-400/30');
+        });
+      });
+    });
+  </script>
+</body></html>
