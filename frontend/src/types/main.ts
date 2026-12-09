@@ -65,3 +65,14 @@ export const ConnectionTypes = new Map<string, string>([
   ["promise", "A divine promise referenced or reaffirmed in another passage."],
   ["symbolism", "Passages sharing symbolic objects, imagery, or representations."]
 ]);
+
+export interface CommentDto {
+  id: number;
+  parentId: number | null;
+  authorName: string;
+  body: string;
+  deleted: boolean;
+  edited: boolean;
+  createdAt: string;
+  replies: CommentDto[];
+}

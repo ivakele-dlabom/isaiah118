@@ -3,6 +3,7 @@ package com.takemybible.backend.entity.comment;
 import com.takemybible.backend.entity.User;
 import com.takemybible.backend.entity.kjv.Verse;
 import jakarta.persistence.*;
+import jakarta.transaction.Transactional;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -51,10 +52,24 @@ public class Comment {
     @JoinColumn(name = "verse_id", nullable = false)
     private Verse verse;
 
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "root_id")
+    private Comment root;
+
+    @Column(nullable = false)
+    private int depth = 0;
+
     private int likes;
 
 
-    protected Comment(){}
+    public Comment(String targetType, String targetId, User user, Comment attachTo, String body){
+        this.targetType = targetType;
+        this.targetId = targetId;
+        this.user = user;
+        this.parent = attachTo;
+        this.body = body;
+    }
 
     public Comment(String targetType, String targetId, User user, Comment parent, String body, Verse verse) {
         this.targetType = targetType;
@@ -65,6 +80,7 @@ public class Comment {
         this.verse = verse;
         likes = 0;
     }
+
 
     public void edit(String newBody) {
         this.body = newBody;
