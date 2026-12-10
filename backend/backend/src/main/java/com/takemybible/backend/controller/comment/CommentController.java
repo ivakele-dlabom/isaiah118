@@ -23,7 +23,7 @@ public class CommentController {
         this.commentService = commentService;
     }
 
-    @GetMapping("/verse/:verseId")
+    @GetMapping("/verse/{verseId}")
     public ResponseEntity<List<CommentDto>> getComments(@PathVariable Long verseId,
                                                         @RequestParam(defaultValue = "0") int page,
                                                         @RequestParam(defaultValue = "20") int size,
@@ -31,7 +31,7 @@ public class CommentController {
 
     ) {
 
-        return ResponseEntity.ok(commentService.getComments(verseId, afterId));
+        return ResponseEntity.ok(commentService.getComments(verseId, afterId, page, size));
     }
 
     @PostMapping("/post")

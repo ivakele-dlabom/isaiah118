@@ -8,7 +8,6 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.awt.print.Pageable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,10 +44,10 @@ public class CommentService {
         commentRepository.save(reply);
     }
 
-    public List<CommentDto> getComments(Long verseId, Long afterId) {
+    public List<CommentDto> getComments(Long verseId, Long afterId, int page, int size) {
 
 
-        List<Comment> topLevel = commentRepository.findTopLevel("VERSE", verseId, afterId, (Pageable) PageRequest.of(0, 20));
+        List<Comment> topLevel = commentRepository.findTopLevel("VERSE", verseId, afterId, PageRequest.of(page, size));
 
         if (topLevel.isEmpty()) return List.of();
 
@@ -81,7 +80,7 @@ public class CommentService {
 
         User user = userService.getUserById(userId);
 
-        Comment comment = new Comment("verse", verseId, user, null, body);
+        Comment comment = new Comment("VERSE", verseId, user, null, body);
         commentRepository.save(comment);
         return CommentDto.from(comment);
     }
