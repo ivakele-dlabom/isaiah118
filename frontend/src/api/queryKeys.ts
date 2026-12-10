@@ -5,6 +5,10 @@ export const verseKeys = {
   byBookIdChapterId: (translation: string, bookId: number, chapterId: number) => ["verses", translation, bookId, chapterId] as const,
 };
 
+export const commentKeys = {
+  byVerseIdAfterId: (verseId: number, afterId: number) => ["comments", verseId, afterId] as const,
+}
+
 export const chapterKeys = {
   byBookId: (bookId: number) => ["chapters", bookId] as const,
 };

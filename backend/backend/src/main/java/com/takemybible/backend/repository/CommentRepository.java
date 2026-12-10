@@ -20,9 +20,9 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     @Query("""
         SELECT c FROM Comment c
         JOIN FETCH c.user
-        WHERE c.targetType = :type AND c.targetId = :id
+        WHERE c.targetType = :type AND c.targetId = :targetId
           AND c.parent IS NULL AND c.id > :afterId
         ORDER BY c.id ASC
         """)
-    List<Comment> findTopLevel(String type, Long id, Long afterId, Pageable pageable);
+    List<Comment> findTopLevel(String type, Long targetId, Long afterId, Pageable pageable);
 }

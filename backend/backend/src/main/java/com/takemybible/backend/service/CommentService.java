@@ -3,11 +3,8 @@ package com.takemybible.backend.service;
 import com.takemybible.backend.dto.CommentDto;
 import com.takemybible.backend.entity.User;
 import com.takemybible.backend.entity.comment.Comment;
-import com.takemybible.backend.entity.kjv.Verse;
 import com.takemybible.backend.repository.CommentRepository;
-import com.takemybible.backend.repository.KjvVerseRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
@@ -20,18 +17,19 @@ import java.util.Map;
 @Service
 public class CommentService {
     private final CommentRepository commentRepository;
-    private final KjvVerseRepository kjvVerseRepository;
+    private final UserService userService;
 
-    public CommentService(CommentRepository commentRepository, KjvVerseRepository kjvVerseRepository) {
+    public CommentService(CommentRepository commentRepository, UserService userService) {
         this.commentRepository = commentRepository;
-        this.kjvVerseRepository = kjvVerseRepository;
+        this.userService = userService;
     }
 
     private static final int MAX_DEPTH = 2;
 
     @Transactional
-    public Comment reply(Long parentId, User user, String body) {
+    public void reply(Long parentId, long userId, String body) {
         Comment parent = commentRepository.findById(parentId).orElseThrow();
+        User user = userService.getUserById(userId);
 
         if (parent.isDeleted() && parent.getDepth() >= MAX_DEPTH) {
             throw new IllegalStateException("Cannot reply here");
@@ -44,14 +42,12 @@ public class CommentService {
         Comment reply = new Comment(attachTo.getTargetType(), attachTo.getTargetId(), user, attachTo, body);
         reply.setRoot(root);
         reply.setDepth(attachTo.getDepth() + 1);
-        return commentRepository.save(reply);
+        commentRepository.save(reply);
     }
 
     public List<CommentDto> getComments(Long verseId, Long afterId) {
 
 
-        Verse verse = kjvVerseRepository.findById(verseId).orElseThrow();
-//        return commentRepository.findByVerse(verse);
         List<Comment> topLevel = commentRepository.findTopLevel("VERSE", verseId, afterId, (Pageable) PageRequest.of(0, 20));
 
         if (topLevel.isEmpty()) return List.of();
@@ -79,5 +75,14 @@ public class CommentService {
             }
         }
         return roots;
+    }
+
+    public CommentDto createComment(Long verseId, Long userId, String body) {
+
+        User user = userService.getUserById(userId);
+
+        Comment comment = new Comment("verse", verseId, user, null, body);
+        commentRepository.save(comment);
+        return CommentDto.from(comment);
     }
 }

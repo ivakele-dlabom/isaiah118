@@ -20,7 +20,7 @@ public class Comment {
     private String targetType;
 
     @Column(name = "target_id")
-    private String targetId;
+    private Long targetId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
@@ -63,7 +63,7 @@ public class Comment {
     private int likes;
 
 
-    public Comment(String targetType, String targetId, User user, Comment attachTo, String body){
+    public Comment(String targetType, Long targetId, User user, Comment attachTo, String body){
         this.targetType = targetType;
         this.targetId = targetId;
         this.user = user;
@@ -71,7 +71,7 @@ public class Comment {
         this.body = body;
     }
 
-    public Comment(String targetType, String targetId, User user, Comment parent, String body, Verse verse) {
+    public Comment(String targetType, Long targetId, User user, Comment parent, String body, Verse verse) {
         this.targetType = targetType;
         this.targetId = targetId;
         this.user = user;

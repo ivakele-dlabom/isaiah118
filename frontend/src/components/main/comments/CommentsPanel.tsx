@@ -1,13 +1,12 @@
 import { useMemo, useState } from "react";
 import type { CommentDto } from "@/types/main.ts";
 import CommentItem from "@/components/main/comments/CommentItem.tsx";
+import {useComments} from "@/hooks/useComments.ts";
+import {useBookNavigation} from "@/contexts/BookContext.tsx";
+import {useVerseSelection} from "@/contexts/VerseSelectionContext.tsx";
+import {fetchData} from "@/lib/utils.ts";
+import {toast} from "@/components/ui/toast.tsx"
 
-interface CommentsPanelProps {
-  reference?: string; // e.g. "Genesis 1:1"
-  comments?: CommentDto[];
-  totalCount?: number;
-  onPost?: (text: string, parentId: number | null) => void;
-}
 
 type SortMode = "newest" | "oldest";
 
@@ -30,24 +29,25 @@ const addReply = (list: CommentDto[], parentId: number, reply: CommentDto): Comm
 
 
 
-export default function CommentsPanel({
-                                        reference = "Genesis 1:1",
-                                        comments: initial = [],
-                                        totalCount,
-                                        onPost,
-                                      }: CommentsPanelProps) {
-  const [comments, setComments] = useState<CommentDto[]>(initial);
+export default function CommentsPanel() {
+  const {data, refetch: refreshComments} = useComments();
+  const {books, bookNumber, chapterNumber} = useBookNavigation();
+  const {selectedVerseNumber, selectedVerseId} = useVerseSelection();
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortMode>("oldest"); // matches the server's id ASC order
 
+  const comments = data ? data: [];
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? comments.filter((c) => matches(c, q)) : comments;
+    const list = q ? comments?.filter((c) => matches(c, q)) : comments;
     const byDate = (a: CommentDto, b: CommentDto) =>
         new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     return [...list].sort((a, b) => (sort === "oldest" ? byDate(a, b) : byDate(b, a)));
   }, [comments, query, sort]);
+
+  const reference = `${books[bookNumber].name} ${chapterNumber}:${selectedVerseNumber}`
 
   // Optimistic insert; swap the temp id for the real one when your API responds.
   const makeComment = (text: string, parentId: number | null): CommentDto => ({
@@ -61,42 +61,65 @@ export default function CommentsPanel({
     replies: [],
   });
 
-  const post = () => {
+  const post = async () => {
     const text = draft.trim();
     if (!text) return;
-    setComments((prev) => [...prev, makeComment(text, null)]);
+
+    const response = await fetchData(`api/comments/post`, "POST", {
+      targetId: selectedVerseId,
+      body: text,
+    });
+
+    if (response.ok) {
+      toast.add({type: "success", description: "Comment posted"})
+    } else {
+      toast.add({type: "error", description: "Failed to post the comment"})
+    }
+
     setDraft("");
-    onPost?.(text, null);
+    refreshComments()
+
   };
 
-  const reply = (parentId: number, text: string) => {
-    setComments((prev) => addReply(prev, parentId, makeComment(text, parentId)));
-    onPost?.(text, parentId);
+  const reply = async (parentId: number, text: string) => {
+
+    const response = await fetchData(`api/comments/post`, "POST", {
+      targetId: parentId,
+      body: text,
+    });
+
+    if (response.ok) {
+      toast.add({type: "success", description: "Reply posted"})
+    } else {
+      toast.add({type: "error", description: "Failed to post the reply"})
+    }
+    refreshComments();
+
   };
 
-  const count = totalCount ?? countAll(comments);
+  const count = countAll(comments?? []);
 
   return (
-      <div className="flex flex-col h-full min-h-0">
+      <div className="flex flex-col h-full min-h-0 font-geist">
         {/* Header controls */}
         <div className="p-4 border-b border-stone-200/80 bg-stone-50/40 space-y-3.5 flex-none">
           <div className="flex items-center justify-between">
-            <div>
+            <div className={""}>
               <div className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shadow-2xs" />
-                <h2 className="text-xs font-bold uppercase tracking-wider text-stone-900">
-                  {reference} Comments
+                <h2 className="text-xs font-bold  uppercase tracking-wider text-stone-900">
+                  <span className={"text-sm font-bold uppercase font-geist"}>{reference} Comments</span>
                 </h2>
               </div>
               <p className="text-xs text-stone-500 mt-0.5">{count} discussions</p>
             </div>
-            <button
-                type="button"
-                onClick={() => document.getElementById("comment-draft")?.focus()}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white rounded-lg transition-colors shadow-xs"
-            >
-              <span>+ Add Comment</span>
-            </button>
+            {/*<button*/}
+            {/*    type="button"*/}
+            {/*    onClick={() => document.getElementById("comment-draft")?.focus()}*/}
+            {/*    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white rounded-lg transition-colors shadow-xs"*/}
+            {/*>*/}
+            {/*  <span>+ Add Comment</span>*/}
+            {/*</button>*/}
           </div>
 
           <div className="flex items-center gap-2">
