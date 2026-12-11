@@ -18,11 +18,10 @@ export interface AuthUser {
   username: string;
 }
 export interface Citation {
-    bookNumber: number;
-    chapterNumber: number;
-    verseNumber: number;
+  bookNumber: number;
+  chapterNumber: number;
+  verseNumber: number;
 }
-
 
 export interface Response<T> {
   data: T;
@@ -52,18 +51,39 @@ export interface CrossReference {
 export const ConnectionTypes = new Map<string, string>([
   ["cross_reference", "Another passage discussing the same subject or event."],
   ["prophecy", "A prophecy predicting a future event."],
-  ["fulfillment", "An Old Testament promise or prophecy fulfilled in the New Testament."],
+  [
+    "fulfillment",
+    "An Old Testament promise or prophecy fulfilled in the New Testament.",
+  ],
   ["quotation", "A passage directly quoted by another passage."],
   ["allusion", "An indirect reference to another passage."],
-  ["typology", "An Old Testament person, event, or object foreshadowing something in the New Testament."],
-  ["parallel_passage", "Different accounts describing the same event or teaching."],
+  [
+    "typology",
+    "An Old Testament person, event, or object foreshadowing something in the New Testament.",
+  ],
+  [
+    "parallel_passage",
+    "Different accounts describing the same event or teaching.",
+  ],
   ["thematic_connection", "Passages sharing a common subject or theme."],
-  ["genealogical_connection", "Passages connected through family lineage or ancestry."],
-  ["historical_connection", "Passages referring to the same historical event or period."],
-  ["doctrinal_connection", "Passages explaining or supporting the same theological doctrine."],
+  [
+    "genealogical_connection",
+    "Passages connected through family lineage or ancestry.",
+  ],
+  [
+    "historical_connection",
+    "Passages referring to the same historical event or period.",
+  ],
+  [
+    "doctrinal_connection",
+    "Passages explaining or supporting the same theological doctrine.",
+  ],
   ["contrast", "Passages presenting opposing ideas, teachings, or behaviours."],
   ["promise", "A divine promise referenced or reaffirmed in another passage."],
-  ["symbolism", "Passages sharing symbolic objects, imagery, or representations."]
+  [
+    "symbolism",
+    "Passages sharing symbolic objects, imagery, or representations.",
+  ],
 ]);
 
 export interface CommentDto {
@@ -75,4 +95,5 @@ export interface CommentDto {
   edited: boolean;
   createdAt: string;
   replies: CommentDto[];
+  likes: number;
 }

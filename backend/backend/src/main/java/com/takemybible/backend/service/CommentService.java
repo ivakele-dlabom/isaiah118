@@ -3,8 +3,10 @@ package com.takemybible.backend.service;
 import com.takemybible.backend.dto.CommentDto;
 import com.takemybible.backend.entity.User;
 import com.takemybible.backend.entity.comment.Comment;
+import com.takemybible.backend.entity.comment.Like;
 import com.takemybible.backend.entity.kjv.Verse;
 import com.takemybible.backend.repository.CommentRepository;
+import com.takemybible.backend.repository.LikeRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -19,11 +21,13 @@ public class CommentService {
     private final CommentRepository commentRepository;
     private final UserService userService;
     private final VerseService verseService;
+    private final LikeRepository likeRepository;
 
-    public CommentService(CommentRepository commentRepository, UserService userService, VerseService verseService) {
+    public CommentService(CommentRepository commentRepository, UserService userService, VerseService verseService, LikeRepository likeRepository) {
         this.commentRepository = commentRepository;
         this.userService = userService;
         this.verseService = verseService;
+        this.likeRepository = likeRepository;
     }
 
     private static final int MAX_DEPTH = 2;
@@ -88,5 +92,20 @@ public class CommentService {
 
         Comment comment = new Comment("VERSE", verseId, verse, user, null, body);
         commentRepository.save(comment);
+    }
+
+    @Transactional
+    public void addLike(Long commentId, Long userId) {
+
+        Like like = likeRepository.findOneByUserIdAndCommentId(userId, commentId);
+        if (like == null) {
+            like = new Like(userId, commentId);
+            commentRepository.addLike(commentId);
+            likeRepository.save(like);
+
+        }else {
+            likeRepository.delete(like);
+            commentRepository.removeLike(commentId);
+        }
     }
 }

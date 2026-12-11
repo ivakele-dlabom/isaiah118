@@ -9,7 +9,7 @@ import java.util.List;
 public record CommentDto(
         Long id, Long parentId, String authorName, String body,
         boolean deleted, boolean edited, Instant createdAt,
-        List<CommentDto> replies
+        List<CommentDto> replies, int likes, boolean liked
 ) {
     public static CommentDto from(Comment c) {
         return new CommentDto(
@@ -18,6 +18,6 @@ public record CommentDto(
                 c.getUser().getUsername(),
                 c.isDeleted() ? "[deleted]" : c.getBody(),
                 c.isDeleted(), c.isEdited(), c.getCreatedAt(),
-                new ArrayList<>());
+                new ArrayList<>(), c.getLikes(), false);
     }
 }

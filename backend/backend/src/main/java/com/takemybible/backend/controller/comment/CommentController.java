@@ -48,4 +48,10 @@ public class CommentController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/likes/create/{commentId}")
+    public ResponseEntity<Void> createLike(@PathVariable Long commentId, @AuthenticationPrincipal  AuthenticatedUser authenticatedUser ) {
+        commentService.addLike(commentId, authenticatedUser.id());
+        return ResponseEntity.noContent().build();
+    }
 }
