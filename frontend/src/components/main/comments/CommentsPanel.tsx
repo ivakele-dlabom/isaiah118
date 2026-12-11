@@ -6,6 +6,7 @@ import {useBookNavigation} from "@/contexts/BookContext.tsx";
 import {useVerseSelection} from "@/contexts/VerseSelectionContext.tsx";
 import {fetchData} from "@/lib/utils.ts";
 import {toast} from "@/components/ui/toast.tsx"
+import {BACKEND_BASE_URL} from "@/lib/constants.ts";
 
 
 type SortMode = "newest" | "oldest";
@@ -65,7 +66,7 @@ export default function CommentsPanel() {
     const text = draft.trim();
     if (!text) return;
 
-    const response = await fetchData(`api/comments/post`, "POST", {
+    const response = await fetchData(`${BACKEND_BASE_URL}api/comments/post`, "POST", {
       targetId: selectedVerseId,
       body: text,
     });

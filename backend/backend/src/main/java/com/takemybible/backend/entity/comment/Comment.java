@@ -5,12 +5,17 @@ import com.takemybible.backend.entity.kjv.Verse;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
 import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 
 @Entity
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
 public class Comment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,7 +33,7 @@ public class Comment {
 
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "parent_id", nullable = false)
+    @JoinColumn(name = "parent_id", nullable = true)
     private Comment parent;
 
     @Column(name = "body", nullable = false, columnDefinition = "TEXT")
@@ -60,15 +65,16 @@ public class Comment {
     @Column(nullable = false)
     private int depth = 0;
 
-    private int likes;
+    private int likes = 0;
 
 
-    public Comment(String targetType, Long targetId, User user, Comment attachTo, String body){
+    public Comment(String targetType, Long targetId, Verse verse, User user, Comment attachTo, String body){
         this.targetType = targetType;
         this.targetId = targetId;
         this.user = user;
         this.parent = attachTo;
         this.body = body;
+        this.verse = verse;
     }
 
     public Comment(String targetType, Long targetId, User user, Comment parent, String body, Verse verse) {
@@ -78,7 +84,6 @@ public class Comment {
         this.parent = parent;
         this.body = body;
         this.verse = verse;
-        likes = 0;
     }
 
 

@@ -3,6 +3,7 @@ package com.takemybible.backend.service;
 import com.takemybible.backend.dto.CommentDto;
 import com.takemybible.backend.entity.User;
 import com.takemybible.backend.entity.comment.Comment;
+import com.takemybible.backend.entity.kjv.Verse;
 import com.takemybible.backend.repository.CommentRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.PageRequest;
@@ -17,10 +18,12 @@ import java.util.Map;
 public class CommentService {
     private final CommentRepository commentRepository;
     private final UserService userService;
+    private final VerseService verseService;
 
-    public CommentService(CommentRepository commentRepository, UserService userService) {
+    public CommentService(CommentRepository commentRepository, UserService userService, VerseService verseService) {
         this.commentRepository = commentRepository;
         this.userService = userService;
+        this.verseService = verseService;
     }
 
     private static final int MAX_DEPTH = 2;
@@ -36,9 +39,11 @@ public class CommentService {
 
         Comment attachTo = parent.getDepth() >= MAX_DEPTH ? parent.getParent() : parent;
 
+        Verse verse = verseService.getVerseById(attachTo.getVerse().getId());
+
         Comment root = attachTo.getRoot() != null ? attachTo.getRoot() : attachTo;
 
-        Comment reply = new Comment(attachTo.getTargetType(), attachTo.getTargetId(), user, attachTo, body);
+        Comment reply = new Comment(attachTo.getTargetType(), attachTo.getTargetId(), verse,user, attachTo, body);
         reply.setRoot(root);
         reply.setDepth(attachTo.getDepth() + 1);
         commentRepository.save(reply);
@@ -76,12 +81,12 @@ public class CommentService {
         return roots;
     }
 
-    public CommentDto createComment(Long verseId, Long userId, String body) {
+    public void createComment(Long verseId, Long userId, String body) {
 
         User user = userService.getUserById(userId);
+        Verse verse = verseService.getVerseById(verseId);
 
-        Comment comment = new Comment("VERSE", verseId, user, null, body);
+        Comment comment = new Comment("VERSE", verseId, verse, user, null, body);
         commentRepository.save(comment);
-        return CommentDto.from(comment);
     }
 }

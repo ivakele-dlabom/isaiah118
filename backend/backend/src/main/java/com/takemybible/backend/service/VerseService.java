@@ -14,6 +14,6 @@ public class VerseService {
     }
 
     public Verse getVerseById(Long verseId) {
-        return KjvVerseRepository.findById(verseId).get();
+        return KjvVerseRepository.findById(verseId).orElseThrow();
     }
 }
