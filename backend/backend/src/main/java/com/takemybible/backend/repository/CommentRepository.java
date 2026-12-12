@@ -1,6 +1,6 @@
 package com.takemybible.backend.repository;
 
-import com.takemybible.backend.dto.CommentDto;
+import com.takemybible.backend.dto.LikedCommentDto;
 import com.takemybible.backend.entity.comment.Comment;
 import com.takemybible.backend.entity.kjv.Verse;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,11 +32,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
 
     @Query("""
-        select new com.takemybible.backend.dto.CommentDto(
-         c.id, c.parentId, c.authorName, c.body,
-        c.deleted, c.edited, c.createdAt,
-        c.replies, c.likes, coalesce(l.userId, false)
-                )
+        select new com.takemybible.backend.dto.LikedCommentDto(c, coalesce(l.userId, null))
         from Comment c
         left join Like l
             on l.commentId = c.id and l.userId = :userId
@@ -44,16 +40,16 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
           AND c.parent IS NULL AND c.id > :afterId
         ORDER BY c.id ASC
         """)
-    List<CommentDto> findTopLevelWithLikes(String type, Long targetId, Long afterId, Pageable pageable, Long userId);
+    List<LikedCommentDto> findTopLevelWithLikes(String type, Long targetId, Long afterId, Pageable pageable, Long userId);
 
 
 
     @Modifying
-    @Query("update Comment c set c.likes = c.votes + 1 where c.id = :id")
+    @Query("update Comment c set c.likes = c.likes + 1 where c.id = :id")
     void addLike(@Param("id") Long id);
 
 
     @Modifying
-    @Query("update Comment c set c.likes = c.votes - 1 where c.id = :id")
+    @Query("update Comment c set c.likes = c.likes - 1 where c.id = :id")
     void removeLike(@Param("id") Long id);
 }

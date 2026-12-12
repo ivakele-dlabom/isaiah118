@@ -27,11 +27,12 @@ public class CommentController {
     public ResponseEntity<List<CommentDto>> getComments(@PathVariable Long verseId,
                                                         @RequestParam(defaultValue = "0") int page,
                                                         @RequestParam(defaultValue = "20") int size,
-                                                        @RequestParam(defaultValue = "0") Long afterId
+                                                        @RequestParam(defaultValue = "0") Long afterId,
+                                                        @AuthenticationPrincipal AuthenticatedUser authenticatedUser
 
     ) {
 
-        return ResponseEntity.ok(commentService.getComments(verseId, afterId, page, size));
+        return ResponseEntity.ok(commentService.getComments(verseId, afterId, page, size, authenticatedUser.id()));
     }
 
     @PostMapping("/post")

@@ -1,6 +1,7 @@
 package com.takemybible.backend.service;
 
 import com.takemybible.backend.dto.CommentDto;
+import com.takemybible.backend.dto.LikedCommentDto;
 import com.takemybible.backend.entity.User;
 import com.takemybible.backend.entity.comment.Comment;
 import com.takemybible.backend.entity.comment.Like;
@@ -53,33 +54,34 @@ public class CommentService {
         commentRepository.save(reply);
     }
 
-    public List<CommentDto> getComments(Long verseId, Long afterId, int page, int size) {
+    public List<CommentDto> getComments(Long verseId, Long afterId, int page, int size, Long userId) {
 
 
-        List<Comment> topLevel = commentRepository.findTopLevel("VERSE", verseId, afterId, PageRequest.of(page, size));
+        List<LikedCommentDto> likedComments = commentRepository.findTopLevelWithLikes("VERSE", verseId, afterId, PageRequest.of(page, size), userId);
+        List<CommentDto> topLevel = likedComments.stream().map(likedCommentDto -> CommentDto.from(likedCommentDto.comment(), likedCommentDto.likeId() != null)).toList();
 
         if (topLevel.isEmpty()) return List.of();
 
-        List<Long> rootIds = topLevel.stream().map(Comment::getId).toList();
+        List<Long> rootIds = topLevel.stream().map(CommentDto::getId).toList();
         List<Comment> replies = commentRepository.findReplies(rootIds);
 
         return buildTree(topLevel, replies);
     }
 
-    public List<CommentDto> buildTree(List<Comment> topLevel, List<Comment> replies) {
+    public List<CommentDto> buildTree(List<CommentDto> topLevel, List<Comment> replies) {
         Map<Long, CommentDto> byId = new LinkedHashMap<>();
-        topLevel.forEach(c -> byId.put(c.getId(), CommentDto.from(c)));
+        topLevel.forEach(c -> byId.put(c.getId(), c));
         replies.forEach(c -> byId.put(c.getId(), CommentDto.from(c)));
 
         List<CommentDto> roots = new ArrayList<>();
         for (CommentDto dto : byId.values()) {
-            if (dto.parentId() == null) {
+            if (dto.getParentId() == null) {
                 // It is the top level comment
                 roots.add(dto);
             } else {
                 // Must be a reply
-                CommentDto parent = byId.get(dto.parentId());
-                if (parent != null) parent.replies().add(dto);
+                CommentDto parent = byId.get(dto.getParentId());
+                if (parent != null) parent.getReplies().add(dto);
             }
         }
         return roots;
