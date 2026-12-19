@@ -74,18 +74,24 @@ export default function CommentsPanel() {
     refreshComments();
   };
 
-  const reply = async (parentId: number, text: string) => {
-    const response = await fetchData(`api/comments/post`, "POST", {
-      targetId: parentId,
-      body: text,
-    });
-
-    if (response.ok) {
-      toast.add({ type: "success", description: "Reply posted" });
-    } else {
-      toast.add({ type: "error", description: "Failed to post the reply" });
+  const onReply = async (commentId: number, text: string) => {
+    try {
+      const response = await fetchData(
+        `${BACKEND_BASE_URL}api/comments/reply`,
+        "POST",
+        { targetId: commentId, body: text },
+      );
+      if (response.ok) {
+        refreshComments();
+      }
+    } catch (_) {
+      toast.add({
+        title: "Reply not recorded",
+        description: "Submitting your reply was not successful!",
+        type: "error",
+      });
+    } finally {
     }
-    refreshComments();
   };
 
   const count = countAll(comments ?? []);
@@ -160,7 +166,7 @@ export default function CommentsPanel() {
         </div>
 
         {visible.map((c) => (
-          <CommentItem key={c.id} c={c} depth={0} onReply={reply} />
+          <CommentItem key={c.id} c={c} depth={0} onReply={onReply} />
         ))}
 
         {visible.length === 0 && (

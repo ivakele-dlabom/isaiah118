@@ -3,6 +3,7 @@ import type { CommentDto } from "@/types/main.ts";
 import { Heart } from "lucide-react";
 import { fetchData } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
+import { BACKEND_BASE_URL } from "@/lib/constants";
 
 interface CommentItemProps {
   c: CommentDto;
@@ -14,7 +15,8 @@ export default function CommentItem({ c, depth, onReply }: CommentItemProps) {
   const [open, setOpen] = useState(true);
   const [replying, setReplying] = useState(false);
   const [draft, setDraft] = useState("");
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(c.liked);
+  const [likes, setLikes] = useState(c.likes);
   const [liking, setLiking] = useState(false);
 
   const submit = () => {
@@ -27,14 +29,16 @@ export default function CommentItem({ c, depth, onReply }: CommentItemProps) {
   };
 
   const onLike = async (commentId: number) => {
+    const prevValue = liked;
     setLiking(true);
     try {
       const response = await fetchData(
-        `api/comments/likes/create/${commentId}`,
+        `${BACKEND_BASE_URL}api/comments/likes/create/${commentId}`,
         "POST",
       );
       if (response.ok) {
-        setLiked(true);
+        setLikes((val) => (val += liked ? -1 : 1));
+        setLiked(!prevValue);
       }
     } catch (_) {
       toast.add({
@@ -72,9 +76,9 @@ export default function CommentItem({ c, depth, onReply }: CommentItemProps) {
         >
           <Heart
             onClick={() => onLike(c.id)}
-            className=" size-4 my-auto group-hover:fill-red-500 group-hover:border-while"
+            className={` size-4 my-auto group-hover:fill-red-500 group-hover:border-while ${liked ? "fill-red-500" : ""}`}
           />
-          <p className="my-auto text-sm">{c.likes <= 0 ? "" : c.likes}</p>
+          <p className="my-auto text-sm">{likes <= 0 ? "" : likes}</p>
         </button>
         {c.edited && !c.deleted && (
           <span className="text-[11px] text-stone-400">(edited)</span>

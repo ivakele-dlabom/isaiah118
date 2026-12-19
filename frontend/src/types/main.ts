@@ -96,4 +96,5 @@ export interface CommentDto {
   createdAt: string;
   replies: CommentDto[];
   likes: number;
+  liked: boolean;
 }
