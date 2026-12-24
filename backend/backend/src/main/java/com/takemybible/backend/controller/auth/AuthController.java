@@ -3,13 +3,18 @@ package com.takemybible.backend.controller.auth;
 import com.takemybible.backend.dto.AuthRequest;
 import com.takemybible.backend.dto.AuthResponse;
 import com.takemybible.backend.entity.User;
+import com.takemybible.backend.repository.EmailVerificationTokenRepository;
 import com.takemybible.backend.repository.UserRepository;
 import com.takemybible.backend.security.JwtUtil;
+import com.takemybible.backend.service.UserService;
+import com.takemybible.backend.utils.email_verification.VerificationToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 
@@ -20,43 +25,28 @@ public class AuthController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final UserService  userService;
+    private final EmailVerificationTokenRepository tokenRepository;
 
     public AuthController(UserRepository userRepository,
                           PasswordEncoder passwordEncoder,
-                          JwtUtil jwtUtil) {
+                          JwtUtil jwtUtil, UserService userService, EmailVerificationTokenRepository tokenRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
+        this.userService = userService;
+        this.tokenRepository = tokenRepository;
     }
 
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@RequestBody AuthRequest request) {
-        if (request.getEmail() == null || request.getEmail().isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Email is required"));
-        }
-        if (request.getPassword() == null || request.getPassword().length() < 6) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Password must be at least 6 characters"));
-        }
-        if (request.getUsername() == null || request.getUsername().isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Username is required"));
-        }
+        return userService.register(request);
+    }
 
-        if (userRepository.existsByEmail(request.getEmail())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("error", "Email already registered"));
-        }
-
-        User user = new User(
-                request.getEmail(),
-                request.getUsername(),
-                passwordEncoder.encode(request.getPassword())
-        );
-        user = userRepository.save(user);
-
-        String token = jwtUtil.generateToken(user.getId(), user.getEmail());
-
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new AuthResponse(token, user.getId(), user.getEmail(), user.getUsername()));
+    @PostMapping("/email/verify")
+    public ResponseEntity<?> verifyEmail(@RequestParam String token) {
+        userService.verifyEmailVerificationToken(token);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/login")
@@ -68,11 +58,16 @@ public class AuthController {
         Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
 
         if (optionalUser.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Invalid email or password"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "User not found"));
         }
 
         User user = optionalUser.get();
+
+        if (!user.isEnabled()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Verify your email"));
+        }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

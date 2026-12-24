@@ -58,6 +58,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
       CORS_ORIGINS: ${SITE_URL:-http://localhost}
+      MAIL_USERNAME:${MAIL_USERNAME:?Set MAIL_USERNAME in .env}
+      MAIL_PASSWORD:${MAIL_PASSWORD:?Set MAIL_PASSWORD in .env}
 
     mem_limit: ${BACKEND_MEM_LIMIT:-768m}
 
