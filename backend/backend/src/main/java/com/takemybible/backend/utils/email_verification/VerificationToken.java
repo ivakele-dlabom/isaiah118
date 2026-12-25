@@ -14,6 +14,7 @@ public class VerificationToken {
     private Long id;
     @Column(unique = true) private String token;
     @OneToOne
+    @JoinColumn(name = "user_id", nullable = false, columnDefinition = "BIGINT UNSIGNED")
     private User user;
     private Instant expiresAt;
 
@@ -22,4 +23,5 @@ public class VerificationToken {
        this.user = user;
        this.expiresAt = plus;
     }
+    protected VerificationToken() {}
 }

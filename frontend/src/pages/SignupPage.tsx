@@ -14,14 +14,10 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
-import {
-  Field,
-  FieldLabel,
-  FieldError,
-} from "@/components/ui/field";
+import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import MainBg from "@/assets/main-bg-v2.png";
 import { BACKEND_BASE_URL } from "@/lib/constants.ts";
-import {fetchData} from "@/lib/utils.ts";
+import { fetchData } from "@/lib/utils.ts";
 
 const signupSchema = z.object({
   username: z.string().min(2, "Username must be at least 2 characters"),
@@ -35,7 +31,7 @@ export default function SignupPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
-  console.log(MainBg)
+  console.log(MainBg);
 
   const {
     register,
@@ -49,10 +45,7 @@ export default function SignupPage() {
     setServerError(null);
 
     try {
-      const response = await fetchData(`${BACKEND_BASE_URL}api/auth/signup`,
-        "POST",
-        JSON.stringify(data),
-      );
+      const response = await fetchData(`/api/auth/signup`, "POST", data);
 
       const result = await response.json();
 
@@ -73,22 +66,29 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-screen items-center justify-center font-geist bg-cover bg-bottom bg-no-repeat p-4"
-
-         style={{
-           backgroundImage: `url(${MainBg})`,
-         }}
+    <div
+      className="flex min-h-screen w-screen items-center justify-center font-geist bg-cover bg-bottom bg-no-repeat p-4"
+      style={{
+        backgroundImage: `url(${MainBg})`,
+      }}
     >
       {/*<img src={MainBg} className={"absolute w-full h-full"}/>*/}
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Create an account</CardTitle>
           <CardDescription>
-            Enter your details to get started with <span className={" text-yellow-300 font-bold text-lg"}>Isaiah1:18</span>.
+            Enter your details to get started with{" "}
+            <span className={" text-yellow-300 font-bold text-lg"}>
+              Isaiah1:18
+            </span>
+            .
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col gap-4"
+          >
             {serverError && (
               <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
                 {serverError}
@@ -117,9 +117,7 @@ export default function SignupPage() {
                 {...register("email")}
                 aria-invalid={!!errors.email}
               />
-              {errors.email && (
-                <FieldError>{errors.email.message}</FieldError>
-              )}
+              {errors.email && <FieldError>{errors.email.message}</FieldError>}
             </Field>
 
             <Field>
@@ -144,7 +142,10 @@ export default function SignupPage() {
         <CardFooter className="justify-center">
           <p className="text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link to="/login" className="text-primary underline underline-offset-4 hover:text-primary/80">
+            <Link
+              to="/login"
+              className="text-primary underline underline-offset-4 hover:text-primary/80"
+            >
               Log in
             </Link>
           </p>

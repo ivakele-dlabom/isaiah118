@@ -6,6 +6,7 @@ import com.takemybible.backend.entity.User;
 import com.takemybible.backend.repository.EmailVerificationTokenRepository;
 import com.takemybible.backend.repository.UserRepository;
 import com.takemybible.backend.security.JwtUtil;
+import com.takemybible.backend.service.EmailVerificationService;
 import com.takemybible.backend.service.UserService;
 import com.takemybible.backend.utils.email_verification.VerificationToken;
 import org.springframework.http.HttpStatus;
@@ -26,21 +27,32 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final UserService  userService;
-    private final EmailVerificationTokenRepository tokenRepository;
-
+    private final EmailVerificationService emailVerificationService;
     public AuthController(UserRepository userRepository,
                           PasswordEncoder passwordEncoder,
-                          JwtUtil jwtUtil, UserService userService, EmailVerificationTokenRepository tokenRepository) {
+                          JwtUtil jwtUtil, UserService userService, EmailVerificationService emailVerificationService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.userService = userService;
-        this.tokenRepository = tokenRepository;
+        this.emailVerificationService = emailVerificationService;
     }
 
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@RequestBody AuthRequest request) {
         return userService.register(request);
+    }
+
+
+    @PostMapping("/email/verification")
+    public ResponseEntity<?> requestEmailVerification(@RequestParam String email) {
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
+        emailVerificationService.sendEmailVerificationToken(user);
+
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/email/verify")
