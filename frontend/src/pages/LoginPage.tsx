@@ -16,11 +16,8 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
-import {
-  Field,
-  FieldLabel,
-  FieldError,
-} from "@/components/ui/field";
+import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import { toast } from "@/components/ui/toast";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -66,16 +63,47 @@ export default function LoginPage() {
     setServerError(null);
 
     try {
-      const response = await fetch(`${BACKEND_BASE_URL}api/auth/login`, {
+      const response = await fetch(`/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-
       const result = await response.json();
 
       if (!response.ok) {
-        setServerError(result.error || "Invalid email or password");
+        //Todo;
+        switch (result.type) {
+          case "unverified":
+            toast.add({
+              type: "warning",
+              description: "Please verify your account before logging in.",
+              title: "Account unverified",
+            });
+            // or show a "resend verification" button
+            break;
+          case "input":
+            toast.add({
+              type: "warning",
+              description: "Email and password are required.",
+              title: "Incomplete credentials",
+            });
+            break;
+          case "credetials":
+            toast.add({
+              type: "warning",
+              description: "Email or password is incorrect",
+              title: "Invalid credentials",
+            });
+            break;
+          default:
+            toast.add({
+              type: "warning",
+              description: "Login failed. Please try again.",
+              title: "Login failed.",
+            });
+            break;
+            setServerError(result.error ?? "Login failed. Please try again.");
+        }
         return;
       }
 
@@ -97,18 +125,25 @@ export default function LoginPage() {
 
   return (
     <div
-        className="flex min-h-screen w-full items-center justify-center font-geist bg-cover bg-bottom bg-no-repeat p-4"
-        style={{ backgroundImage: `url(${MainBg})` }}
+      className="flex min-h-screen w-full items-center justify-center font-geist bg-cover bg-bottom bg-no-repeat p-4"
+      style={{ backgroundImage: `url(${MainBg})` }}
     >
       <Card className="w-full max-w-md ">
         <CardHeader>
           <CardTitle className={"font-geist"}>Welcome back</CardTitle>
           <CardDescription className={"font-geist"}>
-            Log in to your <span className={" text-yellow-300 font-bold text-lg"}>Isaiah1:18</span> account.
+            Log in to your{" "}
+            <span className={" text-yellow-300 font-bold text-lg"}>
+              Isaiah1:18
+            </span>{" "}
+            account.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col gap-4"
+          >
             {serverError && (
               <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
                 {serverError}
@@ -124,9 +159,7 @@ export default function LoginPage() {
                 {...register("email")}
                 aria-invalid={!!errors.email}
               />
-              {errors.email && (
-                <FieldError>{errors.email.message}</FieldError>
-              )}
+              {errors.email && <FieldError>{errors.email.message}</FieldError>}
             </Field>
 
             <Field>
@@ -151,7 +184,10 @@ export default function LoginPage() {
         <CardFooter className="justify-center">
           <p className="text-sm text-muted-foreground">
             Don't have an account?{" "}
-            <Link to="/signup" className="text-primary underline underline-offset-4 hover:text-primary/80">
+            <Link
+              to="/signup"
+              className="text-primary underline underline-offset-4 hover:text-primary/80"
+            >
               Sign up
             </Link>
           </p>

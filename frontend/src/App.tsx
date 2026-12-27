@@ -40,8 +40,6 @@ function AppRoutes() {
       <ModalProvider>
         <BookNavigationProvider>
           <Main />
-
-          <Toaster />
         </BookNavigationProvider>
       </ModalProvider>
     </SidebarProvider>
@@ -66,6 +64,8 @@ function App() {
       <AuthProvider>
         <VerseSelectionProvider>
           <AppRoutes />
+
+          <Toaster />
         </VerseSelectionProvider>
       </AuthProvider>
     </BrowserRouter>

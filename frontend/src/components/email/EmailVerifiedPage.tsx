@@ -1,6 +1,6 @@
 import { BACKEND_BASE_URL } from "@/lib/constants";
 import { fetchData } from "@/lib/utils";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Mail } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import {
   useNavigate,
@@ -10,11 +10,13 @@ import {
 } from "react-router-dom";
 import AppIcon from "@/assets/app-icon-v2.svg";
 import { toast } from "../ui/toast";
+import { Spinner } from "../ui/spinner";
 
 export const EmailVerifiedPage = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
   const email = searchParams.get("email");
+  console.log(token);
   const [verifying, setVerifying] = useState(false);
   const [verified, setVerified] = useState(false);
   const [verificationSuccess, setVerificationSuccess] = useState<
@@ -27,24 +29,27 @@ export const EmailVerifiedPage = () => {
       try {
         const response = await fetchData(
           `/api/auth/email/verify?token=${token}`,
+          "POST",
         );
         if (response.ok) {
           setVerified(true);
         } else {
           //Failed to verify
           setVerified(false);
+          console.log(await response.json());
           toast.add({
             type: "error",
             description: "Your token has expired",
             title: "Verification failed",
           });
+          setVerificationSuccess("failed");
         }
       } catch (error) {
       } finally {
         setVerifying(false);
       }
     }
-    verifyToken;
+    verifyToken();
   }, []);
 
   const requestVerification = async () => {
@@ -73,8 +78,17 @@ export const EmailVerifiedPage = () => {
         </button>
       </div>
       <div className="flex flex-col text-left mx-auto mt-10 w-[50%]">
-        {verified && <Check className="size-6 mb-2" />}
-        <span>Email verified</span>
+        <div className="flex flex-row gap-2 mb-4">
+          {verificationSuccess === "pending" && <Spinner className="size-6" />}
+          {verified && <Check className="size-6 mb-2" />}
+          <span className="text-xl">
+            {verificationSuccess === "pending"
+              ? "Verifying your account..."
+              : verificationSuccess === "success"
+                ? "Account verified"
+                : "Account not verified"}
+          </span>
+        </div>
         <span>
           Your email address{" "}
           <span className="inline-block font-geist-mono p-0.5 align-baseline border border-gray-400">
@@ -89,8 +103,8 @@ export const EmailVerifiedPage = () => {
             className="flex flex-row justify-between p-2 rounded-sm w-full bg-black text-white mt-2"
             onClick={requestVerification}
           >
-            <span>Continue to sign in</span>
-            <ArrowRight />
+            <span>Send email verification</span>
+            <Mail />
           </button>
         )}
         {/* The email is succesfully verified*/}

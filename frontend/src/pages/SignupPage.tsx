@@ -18,6 +18,7 @@ import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import MainBg from "@/assets/main-bg-v2.png";
 import { BACKEND_BASE_URL } from "@/lib/constants.ts";
 import { fetchData } from "@/lib/utils.ts";
+import { toast } from "@/components/ui/toast";
 
 const signupSchema = z.object({
   username: z.string().min(2, "Username must be at least 2 characters"),
@@ -54,12 +55,13 @@ export default function SignupPage() {
         return;
       }
 
-      login(result.token, {
-        userId: result.userId,
-        email: result.email,
-        username: result.username,
+      toast.add({
+        type: "success",
+        description:
+          "Sign up successful. Please open your mail to verify your account.",
+        title: "Account created",
       });
-      navigate("/");
+      navigate("/login");
     } catch {
       setServerError("Network error. Please try again.");
     }

@@ -9,6 +9,8 @@ import com.takemybible.backend.security.JwtUtil;
 import com.takemybible.backend.service.EmailVerificationService;
 import com.takemybible.backend.service.UserService;
 import com.takemybible.backend.utils.email_verification.VerificationToken;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.logging.Log;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +21,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -57,6 +60,7 @@ public class AuthController {
 
     @PostMapping("/email/verify")
     public ResponseEntity<?> verifyEmail(@RequestParam String token) {
+        log.info("Verifying email verification token");
         userService.verifyEmailVerificationToken(token);
         return ResponseEntity.ok().build();
     }
@@ -64,26 +68,19 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AuthRequest request) {
         if (request.getEmail() == null || request.getPassword() == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Email and password are required"));
+            return ResponseEntity.badRequest().body(Map.of("error", "Email and password are required", "type", "input"));
         }
 
-        Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
+        User user = userRepository.findByEmail(request.getEmail()).orElse(null);
 
-        if (optionalUser.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "User not found"));
+        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Invalid email or password", "type", "credentials"));
         }
-
-        User user = optionalUser.get();
 
         if (!user.isEnabled()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Verify your email"));
-        }
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Invalid email or password"));
+                    .body(Map.of("error", "Account unverified", "type", "unverified"));
         }
 
         String token = jwtUtil.generateToken(user.getId(), user.getEmail());
