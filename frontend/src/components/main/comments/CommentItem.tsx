@@ -58,7 +58,7 @@ export default function CommentItem({ c, depth, onReply }: CommentItemProps) {
     <div
       className={
         isTop
-          ? "bg-white rounded-xl    p-4 space-y-3"
+          ? "bg-white rounded-none    p-4 space-y-3"
           : `mt-3 ${depth < 4 ? "pl-3.5" : "pl-0"} border-l-2 border-stone-200 space-y-2.5`
       }
     >

@@ -1,7 +1,7 @@
 package com.takemybible.backend.service;
 
-import com.takemybible.backend.dto.AuthRequest;
 import com.takemybible.backend.dto.AuthResponse;
+import com.takemybible.backend.dto.LoginDto;
 import com.takemybible.backend.entity.User;
 import com.takemybible.backend.repository.EmailVerificationTokenRepository;
 import com.takemybible.backend.repository.UserRepository;
@@ -41,9 +41,31 @@ public class UserService {
         return userRepository.findById(userId).orElseThrow();
     }
 
+    public ResponseEntity<?> login(LoginDto request) {
+
+        if (request.getEmail() == null || request.getPassword() == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Email and password are required", "type", "input"));
+        }
+
+        User user = userRepository.findByEmail(request.getEmail()).orElse(null);
+
+        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Invalid email or password", "type", "credentials"));
+        }
+
+        if (!user.isEnabled()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Account unverified", "type", "unverified"));
+        }
+
+        String token = jwtUtil.generateToken(user.getId(), user.getEmail());
+
+        return ResponseEntity.ok(new AuthResponse(token, user.getId(), user.getEmail(), user.getUsername()));
+    }
 
     @Transactional
-    public ResponseEntity<?> register(AuthRequest request) {
+    public ResponseEntity<?> register(LoginDto request) {
 
 
         if (request.getEmail() == null || request.getEmail().isBlank()) {
@@ -75,6 +97,7 @@ public class UserService {
                 .body(new AuthResponse(jwtToken, user.getId(), user.getEmail(), user.getUsername()));
     }
 
+    @Transactional
     public void verifyEmailVerificationToken(String token) {
 
         VerificationToken vt = tokenRepository.findByToken(token)

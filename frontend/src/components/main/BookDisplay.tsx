@@ -25,7 +25,8 @@ export const BookDisplay = ({ className = "" }: Props) => {
   const navigate = useNavigate();
   const { data: books, isLoading, isError, error } = useBooks();
   const { data: verses } = useVerses();
-  const { data: chapterCount, isLoading: isChapterCountLoading } = useChapterCount();
+  const { data: chapterCount, isLoading: isChapterCountLoading } =
+    useChapterCount();
   const { setBooks, translation } = useBookNavigation();
   const { setSelectedVerseId, setSelectedVerseNumber } = useVerseSelection();
   const { bookNumber, chapterNumber, verseNumber } = useParams<{
@@ -62,7 +63,9 @@ export const BookDisplay = ({ className = "" }: Props) => {
 
   if (isLoading) {
     return (
-      <section className={`${className} flex items-center justify-center min-h-screen`}>
+      <section
+        className={`${className} flex items-center justify-center min-h-screen`}
+      >
         <p className="text-neutral-400">Loading books...</p>
       </section>
     );
@@ -70,7 +73,9 @@ export const BookDisplay = ({ className = "" }: Props) => {
 
   if (isError) {
     return (
-      <section className={`${className} flex items-center justify-center min-h-screen`}>
+      <section
+        className={`${className} flex items-center justify-center min-h-screen`}
+      >
         <p className="text-red-500">Failed to load books: {error?.message}</p>
       </section>
     );
@@ -78,14 +83,19 @@ export const BookDisplay = ({ className = "" }: Props) => {
 
   if (!books || books.length === 0) {
     return (
-      <section className={`${className} flex items-center justify-center min-h-screen`}>
+      <section
+        className={`${className} flex items-center justify-center min-h-screen`}
+      >
         <p className="text-neutral-400">No books available.</p>
       </section>
     );
   }
 
   const currentBook = books[Number(bookNumber ?? 1) - 1];
-  const chapters = Array.from({ length: chapterCount?.count ?? 0 }, (_, i) => i + 1);
+  const chapters = Array.from(
+    { length: chapterCount?.count ?? 0 },
+    (_, i) => i + 1,
+  );
 
   return (
     <section className={`${className} flex-col pt-4`}>
@@ -93,9 +103,15 @@ export const BookDisplay = ({ className = "" }: Props) => {
         {/* Book selector */}
         <DropdownMenu>
           <DropdownMenuTrigger
+            className={"rounded-none"}
             render={
-              <Button variant="outline" className="h-8 flex-row font-bold text-2xl">
-                <span className="pb-3 pl-6 pr-3 fill-gray-500">{currentBook?.name}</span>
+              <Button
+                variant="outline"
+                className="h-8 flex-row rounded-0 font-bold text-2xl"
+              >
+                <span className="pb-3 pl-6 pr-3 fill-gray-500">
+                  {currentBook?.name}
+                </span>
                 <ChevronDown className="size-6" />
               </Button>
             }
@@ -117,8 +133,12 @@ export const BookDisplay = ({ className = "" }: Props) => {
         {/* Chapter selector */}
         <DropdownMenu>
           <DropdownMenuTrigger
+            className={"rounded-none"}
             render={
-              <Button variant="outline" className="h-8 flex-row font-bold text-xl">
+              <Button
+                variant="outline"
+                className="h-8 flex-row font-bold text-xl"
+              >
                 <span className="pb-3 pl-6 pr-3 fill-gray-500 outline-none">
                   {"Chapter: " + (chapterNumber ?? 1)}
                 </span>

@@ -1,25 +1,13 @@
 package com.takemybible.backend.controller.auth;
 
-import com.takemybible.backend.dto.AuthRequest;
-import com.takemybible.backend.dto.AuthResponse;
+import com.takemybible.backend.dto.LoginDto;
 import com.takemybible.backend.entity.User;
-import com.takemybible.backend.repository.EmailVerificationTokenRepository;
 import com.takemybible.backend.repository.UserRepository;
-import com.takemybible.backend.security.JwtUtil;
 import com.takemybible.backend.service.EmailVerificationService;
 import com.takemybible.backend.service.UserService;
-import com.takemybible.backend.utils.email_verification.VerificationToken;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.logging.Log;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.time.Instant;
-import java.util.Map;
-import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -27,22 +15,16 @@ import java.util.Optional;
 public class AuthController {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtUtil jwtUtil;
     private final UserService  userService;
     private final EmailVerificationService emailVerificationService;
-    public AuthController(UserRepository userRepository,
-                          PasswordEncoder passwordEncoder,
-                          JwtUtil jwtUtil, UserService userService, EmailVerificationService emailVerificationService) {
+    public AuthController(UserRepository userRepository, UserService userService, EmailVerificationService emailVerificationService) {
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtUtil = jwtUtil;
         this.userService = userService;
         this.emailVerificationService = emailVerificationService;
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(@RequestBody AuthRequest request) {
+    public ResponseEntity<?> signup(@RequestBody LoginDto request) {
         return userService.register(request);
     }
 
@@ -66,25 +48,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest request) {
-        if (request.getEmail() == null || request.getPassword() == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Email and password are required", "type", "input"));
-        }
-
-        User user = userRepository.findByEmail(request.getEmail()).orElse(null);
-
-        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Invalid email or password", "type", "credentials"));
-        }
-
-        if (!user.isEnabled()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Account unverified", "type", "unverified"));
-        }
-
-        String token = jwtUtil.generateToken(user.getId(), user.getEmail());
-
-        return ResponseEntity.ok(new AuthResponse(token, user.getId(), user.getEmail(), user.getUsername()));
+    public ResponseEntity<?> login(@RequestBody LoginDto request) {
+        return userService.login(request);
     }
+
 }

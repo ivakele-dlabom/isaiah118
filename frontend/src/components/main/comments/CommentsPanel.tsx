@@ -97,7 +97,16 @@ export default function CommentsPanel() {
   const count = countAll(comments ?? []);
 
   return (
-    <div className="flex flex-col h-full min-h-0 font-geist">
+    <div
+      className="flex flex-col h-130 w-full   overflow-y-auto 
+        transition-all
+        duration-500
+        [&::-webkit-scrollbar]:h-[6px] 
+        [&::-webkit-scrollbar]:w-[2px] 
+        [&::-webkit-scrollbar-track]:bg-gray-100 
+        [&::-webkit-scrollbar-thumb]:bg-gray-400 
+ font-geist"
+    >
       {/* Header controls */}
       <div className="p-4 border-b border-stone-200/80 bg-stone-50/40 space-y-3.5 flex-none">
         <div className="flex items-center justify-between">
@@ -127,14 +136,14 @@ export default function CommentsPanel() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search comments..."
-            className="flex-1 px-3 py-1.5 text-xs bg-white border border-stone-200 rounded-lg text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500"
+            className="flex-1 px-3 py-1.5 text-xs bg-white border border-stone-200 rounded-none text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500"
           />
           <button
             type="button"
             onClick={() =>
               setSort((s) => (s === "newest" ? "oldest" : "newest"))
             }
-            className="px-2.5 py-1.5 text-xs font-medium bg-white text-stone-700 rounded-lg border border-stone-200 hover:bg-stone-50 transition-colors"
+            className="px-2.5 py-1.5 text-xs font-medium bg-white text-stone-700 rounded-none border border-stone-200 hover:bg-stone-50 transition-colors"
           >
             Sort: {sort === "newest" ? "Newest" : "Oldest"}
           </button>
@@ -142,23 +151,37 @@ export default function CommentsPanel() {
       </div>
 
       {/* Scrollable stream */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-stone-50/50">
+      <div
+        className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-stone-50/50
+
+        transition-all
+        duration-500
+        [&::-webkit-scrollbar]:h-[6px] 
+        [&::-webkit-scrollbar]:w-[2px] 
+        [&::-webkit-scrollbar-track]:bg-gray-100 
+        [&::-webkit-scrollbar-thumb]:bg-gray-400 
+      "
+      >
         {/* Composer */}
-        <div className="bg-white rounded-xl border border-stone-200/90 shadow-2xs p-3.5 space-y-2.5">
+        <div
+          className="bg-white rounded-none border border-stone-200/90 shadow-2xs p-3.5 space-y-2.5
+        
+        "
+        >
           <textarea
             id="comment-draft"
             rows={2}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={`Share a theological insight, textual note, or question on ${reference}...`}
-            className="w-full text-xs bg-stone-50/70 border border-stone-200 rounded-lg p-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-amber-500 focus:border-amber-500 resize-none"
+            className="w-full text-xs bg-stone-50/70 border border-stone-200 rounded-none p-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-amber-500 focus:border-amber-500 resize-none"
           />
           <div className="flex justify-end">
             <button
               type="button"
               onClick={post}
               disabled={!draft.trim()}
-              className="px-3 py-1.5 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white rounded-lg transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white rounded-none transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Post Comment
             </button>
@@ -173,7 +196,7 @@ export default function CommentsPanel() {
           <p className="text-center text-xs text-stone-400 py-8">
             {query
               ? "No comments match your search."
-              : "No comments yet. Be the first."}
+              : "No comments yet. Be the first to comment."}
           </p>
         )}
       </div>

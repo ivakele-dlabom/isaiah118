@@ -42,7 +42,7 @@ public class EmailVerificationService {
             String token = UUID.randomUUID().toString();
             tokenRepository.save(new VerificationToken(token, user, Instant.now().plus(24, ChronoUnit.HOURS)));
 
-            String link = "http://localhost:5173/email/verify?token=" + token;
+            String link = "http://localhost:5173/email/verify?token=" + token + "&email=" + user.getEmail();
             Context ctx = new Context();
             ctx.setVariable("email", user.getEmail());
             ctx.setVariable("link", link);
