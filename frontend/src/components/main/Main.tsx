@@ -2,6 +2,7 @@ import { BookDisplay } from "./BookDisplay.tsx";
 import { useBookNavigation } from "@/contexts/BookContext.tsx";
 import { Profile } from "@/components/Profile.tsx";
 import AppIcon from "@/assets/app-icon-v2.svg";
+import Logo from "../Logo.tsx";
 
 const Main = () => {
   const { translation, setTranslation } = useBookNavigation();
@@ -31,7 +32,7 @@ const Main = () => {
           "absolute z-10 inline-flex left-4 top-4  hover:cursor-pointer"
         }
       >
-        <img className={"size-8"} src={AppIcon} alt={"App icon"} />
+        <Logo scale="100" />
       </div>
       <Profile />
 

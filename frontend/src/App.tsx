@@ -16,6 +16,8 @@ import { ModalProvider } from "@/contexts/ModalContext.tsx";
 import { SidebarProvider } from "@/components/ui/sidebar.tsx";
 import { Toaster } from "@/components/ui/toast.tsx";
 import { EmailVerifiedPage } from "./components/email/EmailVerifiedPage.tsx";
+import LandingPage from "./pages/LandingPage.tsx";
+import Footer from "./pages/Footer.tsx";
 
 // Guard for pages that need a login (e.g. a future /account page). Reading the Bible is public,
 // so nothing uses it yet. Exported so the unused-code check (which fails `npm run build`) allows it.
@@ -49,7 +51,7 @@ function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/verify/email" element={<EmailVerifiedPage />} />
-      <Route path="/*" element={<Navigate to="/kjv/1/1/1" replace />} />
+      <Route path="/*" element={<LandingPage />} />
       <Route
         path={"/kjv/:bookNumber/:chapterNumber/:verseNumber"}
         element={homePage}
@@ -64,6 +66,7 @@ function App() {
       <AuthProvider>
         <VerseSelectionProvider>
           <AppRoutes />
+          <Footer />
 
           <Toaster />
         </VerseSelectionProvider>

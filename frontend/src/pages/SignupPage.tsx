@@ -75,7 +75,7 @@ export default function SignupPage() {
       }}
     >
       {/*<img src={MainBg} className={"absolute w-full h-full"}/>*/}
-      <Card className="w-full max-w-md">
+      <Card className="w-full max-w-md border  rounded-none">
         <CardHeader>
           <CardTitle>Create an account</CardTitle>
           <CardDescription>
@@ -89,7 +89,7 @@ export default function SignupPage() {
         <CardContent>
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-4 "
           >
             {serverError && (
               <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
@@ -100,6 +100,7 @@ export default function SignupPage() {
             <Field>
               <FieldLabel htmlFor="username">Username</FieldLabel>
               <Input
+                className="rounded-none"
                 id="username"
                 placeholder="johndoe"
                 {...register("username")}
@@ -113,6 +114,7 @@ export default function SignupPage() {
             <Field>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
+                className="rounded-none"
                 id="email"
                 type="email"
                 placeholder="you@example.com"
@@ -125,6 +127,7 @@ export default function SignupPage() {
             <Field>
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input
+                className="rounded-none"
                 id="password"
                 type="password"
                 placeholder="At least 6 characters"
@@ -136,7 +139,11 @@ export default function SignupPage() {
               )}
             </Field>
 
-            <Button type="submit" disabled={isSubmitting} className="w-full">
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full h-10 text-lg rounded-none"
+            >
               {isSubmitting ? "Creating account..." : "Sign Up"}
             </Button>
           </form>

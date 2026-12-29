@@ -119,7 +119,9 @@ export default function CommentsPanel() {
                 </span>
               </h2>
             </div>
-            <p className="text-xs text-stone-500 mt-0.5">{count} discussions</p>
+            <p className="text-xs text-stone-500 mt-0.5 text-left">
+              {count} comments
+            </p>
           </div>
           {/*<button*/}
           {/*    type="button"*/}

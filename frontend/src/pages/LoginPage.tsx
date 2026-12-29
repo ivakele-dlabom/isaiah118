@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
+import Footer from "./Footer";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -128,7 +129,7 @@ export default function LoginPage() {
       className="flex min-h-screen w-full items-center justify-center font-geist bg-cover bg-bottom bg-no-repeat p-4"
       style={{ backgroundImage: `url(${MainBg})` }}
     >
-      <Card className="w-full max-w-md ">
+      <Card className="w-full max-w-md border  rounded-none">
         <CardHeader>
           <CardTitle className={"font-geist"}>Welcome back</CardTitle>
           <CardDescription className={"font-geist"}>
@@ -153,6 +154,7 @@ export default function LoginPage() {
             <Field>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
+                className="rounded-none"
                 id="email"
                 type="email"
                 placeholder="you@example.com"
@@ -165,6 +167,7 @@ export default function LoginPage() {
             <Field>
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input
+                className="rounded-none"
                 id="password"
                 type="password"
                 placeholder="Enter your password"
@@ -176,8 +179,14 @@ export default function LoginPage() {
               )}
             </Field>
 
-            <Button type="submit" disabled={isSubmitting} className="w-full">
-              {isSubmitting ? "Logging in..." : "Log In"}
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full rounded-none h-10 group"
+            >
+              <span className="text-lg transition-all animate-in ">
+                {isSubmitting ? "Logging in..." : "Log In"}
+              </span>
             </Button>
           </form>
         </CardContent>
