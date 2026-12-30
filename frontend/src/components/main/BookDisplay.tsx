@@ -16,6 +16,7 @@ import { useChapterCount } from "@/hooks/useChapter.ts";
 import { useBookNavigation } from "@/contexts/BookContext.tsx";
 import { VerseFeed } from "@/components/main/comments/VerseFeed.tsx";
 import { useVerseSelection } from "@/contexts/VerseSelectionContext.tsx";
+import type { Verse } from "@/types/kjv.ts";
 
 interface Props {
   className?: string;
@@ -27,7 +28,7 @@ export const BookDisplay = ({ className = "" }: Props) => {
   const { data: verses } = useVerses();
   const { data: chapterCount, isLoading: isChapterCountLoading } =
     useChapterCount();
-  const { setBooks, translation } = useBookNavigation();
+  const { setBooks, translation, setBookNumber } = useBookNavigation();
   const { setSelectedVerseId, setSelectedVerseNumber } = useVerseSelection();
   const { bookNumber, chapterNumber, verseNumber } = useParams<{
     bookNumber: string;
@@ -40,9 +41,12 @@ export const BookDisplay = ({ className = "" }: Props) => {
     if (verseNumber) {
       const n = Number(verseNumber);
       setSelectedVerseNumber(n);
-      setSelectedVerseId(n);
+
+      const verse = verses?.[0];
+      console.log(verse?.id ?? 1, "initial_start");
+      setSelectedVerseId(verse?.id ?? n);
     }
-  }, [verseNumber, setSelectedVerseNumber, setSelectedVerseId]);
+  }, [verseNumber, setSelectedVerseNumber, setSelectedVerseId, verses]);
 
   // Keep the fetched books in sync with the navigation context
   useEffect(() => {
@@ -50,14 +54,20 @@ export const BookDisplay = ({ className = "" }: Props) => {
   }, [books, setBooks]);
 
   const goToBook = (index: number) => {
-    setSelectedVerseId(1);
+    setBookNumber(index + 1);
     setSelectedVerseNumber(1);
+    const verse = verses?.[0];
+
+    console.log(verse?.id ?? 1, "go_to_book");
+    setSelectedVerseId(verse?.id ?? 1);
     navigate(`/${translation}/${index + 1}/1/1`);
   };
 
   const goToChapter = (chapterNum: number) => {
-    setSelectedVerseId(1);
     setSelectedVerseNumber(1);
+    const verse = verses?.[0];
+    console.log(verse?.id ?? 1, "go_to_chapter");
+    setSelectedVerseId(verse?.id ?? 1);
     navigate(`/${translation}/${bookNumber}/${chapterNum}/1`);
   };
 
@@ -117,12 +127,16 @@ export const BookDisplay = ({ className = "" }: Props) => {
             }
           />
           <DropdownMenuContent
-            className="w-55 scrollbar-thin scrollbar-thumb-blue-500 scrollbar-track-gray-100 overflow-y-auto h-60"
+            className="w-55 scrollbar-thin scrollbar-thumb-blue-500 scrollbar-track-gray-100 overflow-y-auto h-60 rounded-none"
             align="start"
           >
-            <DropdownMenuGroup>
+            <DropdownMenuGroup className={"text-center"}>
               {books.map((b, index) => (
-                <DropdownMenuItem key={b.id} onClick={() => goToBook(index)}>
+                <DropdownMenuItem
+                  className={"text-center"}
+                  key={b.id}
+                  onClick={() => goToBook(index)}
+                >
                   {b.name}
                 </DropdownMenuItem>
               ))}
@@ -147,7 +161,7 @@ export const BookDisplay = ({ className = "" }: Props) => {
             }
           />
           <DropdownMenuContent
-            className="w-55 scrollbar-thin scrollbar-thumb-blue-500 scrollbar-track-gray-100 overflow-y-auto h-60"
+            className="w-55 scrollbar-thin scrollbar-thumb-blue-500 scrollbar-track-gray-100 overflow-y-auto h-60 rounded-none text-center"
             align="start"
           >
             <DropdownMenuGroup>

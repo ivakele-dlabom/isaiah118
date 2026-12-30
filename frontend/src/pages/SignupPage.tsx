@@ -78,11 +78,11 @@ export default function SignupPage() {
       <Card className="w-full max-w-md border  rounded-none">
         <CardHeader>
           <CardTitle>Create an account</CardTitle>
-          <CardDescription>
+          <CardDescription className="mt-5">
             Enter your details to get started with{" "}
-            <span className={" text-yellow-300 font-bold text-lg"}>
-              Isaiah1:18
-            </span>
+            <p className="text-lg font-geist font-bold text-black">
+              Isaiah<span className="text-blue-700">118</span>
+            </p>
             .
           </CardDescription>
         </CardHeader>
@@ -153,7 +153,7 @@ export default function SignupPage() {
             Already have an account?{" "}
             <Link
               to="/login"
-              className="text-primary underline underline-offset-4 hover:text-primary/80"
+              className=" underline underline-offset-4 hover:text-primary/80 text-blue-700"
             >
               Log in
             </Link>

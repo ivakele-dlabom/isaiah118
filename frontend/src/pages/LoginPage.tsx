@@ -134,9 +134,9 @@ export default function LoginPage() {
           <CardTitle className={"font-geist"}>Welcome back</CardTitle>
           <CardDescription className={"font-geist"}>
             Log in to your{" "}
-            <span className={" text-yellow-300 font-bold text-lg"}>
-              Isaiah1:18
-            </span>{" "}
+            <p className="text-lg text-black font-geist font-bold">
+              Isaiah<span className="text-blue-700">118</span>
+            </p>{" "}
             account.
           </CardDescription>
         </CardHeader>
@@ -195,7 +195,7 @@ export default function LoginPage() {
             Don't have an account?{" "}
             <Link
               to="/signup"
-              className="text-primary underline underline-offset-4 hover:text-primary/80"
+              className=" underline underline-offset-4 hover:text-primary/80 text-blue-700"
             >
               Sign up
             </Link>

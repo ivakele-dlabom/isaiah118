@@ -49,7 +49,8 @@ export default function CommentsPanel() {
     );
   }, [comments, query, sort]);
 
-  const reference = `${books[bookNumber].name} ${chapterNumber}:${selectedVerseNumber}`;
+  console.log(bookNumber, books.length);
+  const reference = `${books[bookNumber - 1].name} ${chapterNumber}:${selectedVerseNumber}`;
 
   const post = async () => {
     const text = draft.trim();

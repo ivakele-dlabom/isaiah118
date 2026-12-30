@@ -129,7 +129,7 @@ export default function CommentItem({ c, depth, onReply }: CommentItemProps) {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={`Reply to ${c.authorName}...`}
-            className="w-full text-xs bg-stone-50/70 border border-stone-200 rounded-lg p-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-amber-500 focus:border-amber-500 resize-none"
+            className="w-full text-xs bg-stone-50/70 border border-stone-200 rounded-none p-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-amber-500 focus:border-amber-500 resize-none"
           />
           <div className="flex justify-end gap-2">
             <button
@@ -143,7 +143,7 @@ export default function CommentItem({ c, depth, onReply }: CommentItemProps) {
               type="button"
               onClick={submit}
               disabled={!draft.trim()}
-              className="px-3 py-1 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-1 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white rounded-none disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Reply
             </button>
